@@ -1,0 +1,39 @@
+/*
+ * Zoho Creator – Custom API: log_rfq
+ * Creator > Microservices > Custom API > Create
+ *   Method: POST   Authentication: Public Key (the URL it gives you is CREATOR_URL)
+ *   Response type: Standard
+ * The JollyRx Worker POSTs every RFQ here (JSON body). Field names match the Worker's record:
+ *   rfq_id, buyer_name, email, phone, company, target_qty, masked_node_id, below_moq, notes
+ * The RFQ is stored against the Plant_Vault record whose Masked_Node_ID matches, so the
+ * inquiry is mapped to the Node ID and never to the real plant name.
+ */
+map log_rfq(string rfq_id, string buyer_name, string email, string phone, string company,
+            int target_qty, string masked_node_id, string below_moq, string notes)
+{
+	result = Map();
+	plant = Plant_Vault[Masked_Node_ID == masked_node_id];
+	if(plant.count() == 0)
+	{
+		result.put("status","error");
+		result.put("message","Unknown Node ID " + masked_node_id);
+		return result;
+	}
+	insert into RFQ_Inquiries
+	[
+		Added_User = zoho.loginuser
+		RFQ_Ref = rfq_id
+		Masked_Node_ID = plant.ID
+		Buyer_Name = buyer_name
+		Email = email
+		Phone = phone
+		Company = company
+		Target_Quantity = target_qty
+		Below_MOQ = below_moq == "true"
+		Notes = notes
+		Status = "New"
+	];
+	result.put("status","ok");
+	result.put("rfq_id",rfq_id);
+	return result;
+}

@@ -273,7 +273,11 @@ function syncBelowMoq() {
 // items: [{ node, qty? }]  – also used by "Request again" in Orders
 function openRFQ(items) {
   const s = Auth.session();
-  if (!s) { location.href = "login.html"; return; }   // RFQ requires a buyer account
+  if (!s) {
+    // Guests get the quick RFQ popup (Buyer Name, Email, Target Quantity); in demo mode they log in instead
+    if (CONFIG.API_BASE && window.JollyRFQ) { JollyRFQ.open(items[0].node); return; }
+    location.href = "login.html"; return;
+  }
   if (location.hash && location.hash !== "#products") location.hash = "products";
   popupItems = items.map(x => ({ node: x.node, qty: x.qty }));
   form.reset();

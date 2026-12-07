@@ -12,6 +12,7 @@ document.querySelectorAll(".tab").forEach(t =>
     nameRow.hidden = mode === "login";
     document.getElementById("forgotLink").hidden = mode !== "login";
     form.elements.name.required = mode === "register";
+    form.elements.phone.required = mode === "register";
     submitBtn.textContent = mode === "login" ? "Log in" : "Create account";
     msg.textContent = "";
   })
@@ -25,7 +26,9 @@ form.addEventListener("submit", async e => {
     const captcha = cap.payload();
     if (mode === "login") await Auth.login(f.email.value, f.password.value, captcha);
     else {
-      const res = await Auth.register(f.name.value, f.email.value, f.password.value, captcha);
+      if (!/^\+?[\d\s().-]{7,20}$/.test(f.phone.value.trim()) || f.phone.value.replace(/\D/g, "").length < 7)
+        throw new Error("Enter a valid phone number (with country code, e.g. +91 98765 43210).");
+      const res = await Auth.register(f.name.value, f.email.value, f.password.value, captcha, "", f.phone.value.trim());
       if (res.pending) {
         msg.style.color = "#1c7c82"; msg.textContent = res.message;
         form.reset(); cap.reset();

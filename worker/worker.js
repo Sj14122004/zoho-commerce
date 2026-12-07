@@ -1,6 +1,7 @@
 /**
  * JollyRx API – Cloudflare Worker
- * Routes: POST /captcha /register /login /forgot /reset /rfq /chat
+ * Routes: POST /catalog (masked catalog, read live from the Plant Vault)
+ *         POST /captcha /register /login /forgot /reset /rfq /rfq/quick /chat
  *         POST /orders /account /account/update /account/password /contact /rfq/respond /rfq/po
  *              /request /team /team/invite /team/limit (logged in)
  *         /approve and /rfq-status (signed admin links)
@@ -8,15 +9,43 @@
  *
  * Bindings / secrets (all set in the root .env – see scripts/env.js):
  *   USERS (KV namespace), JWT_SECRET (also signs CAPTCHAs),
- *   CREATOR_URL   – full Zoho Creator custom-API / form endpoint URL (contains its key)
+ *   CREATOR_URL   – optional Zoho Creator custom-API URL (contains its key); RFQs are copied there too
+ *   VAULT_RFQ_KEY – key for public.log_rfq_from_api(), which logs RFQs into the Plant Vault
  *   RESEND_API_KEY, ADMIN_EMAIL, FROM_EMAIL,
  *   ALLOWED_ORIGIN – comma-separated site origins (storefront and admin dashboard)
  *   SUPABASE_URL, SUPABASE_ANON_KEY – used only to check an admin's Supabase login
  */
 
 const enc = new TextEncoder();
-// Public node list with MOQ, used to validate RFQs on the server (keep in sync with js/data.js)
-const NODE_MOQ = { "NODE-BD-01": 100000, "NODE-BD-02": 50000, "NODE-BD-03": 20000 };
+// Masked catalog, read live from the Plant Vault (Supabase). The public role can only read
+// these five columns: real plant name, address and licence never leave the vault.
+const VAULT_COLUMNS = "node,molecule,form,cert,moq";
+let catalogCache = { at: 0, rows: null };
+async function vaultCatalog(env) {
+  if (catalogCache.rows && Date.now() - catalogCache.at < 60000) return catalogCache.rows;
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/plants?select=${VAULT_COLUMNS}&order=node`,
+    { headers: { apikey: env.SUPABASE_ANON_KEY } });
+  if (!res.ok) throw new Error("vault unavailable");
+  catalogCache = { at: Date.now(), rows: await res.json() };
+  return catalogCache.rows;
+}
+const nodeMoqs = async env => Object.fromEntries((await vaultCatalog(env)).map(r => [r.node, r.moq]));
+
+// Log one RFQ into the Plant Vault (always) and Zoho Creator (when CREATOR_URL is set), mapped to the Node ID
+async function logRfq(record, env) {
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/log_rfq_from_api`, {
+    method: "POST",
+    headers: { apikey: env.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_key: env.VAULT_RFQ_KEY, p_node: record.masked_node_id, p_buyer: record.buyer_name,
+      p_email: record.email, p_qty: record.target_qty, p_company: record.company || null,
+      p_message: [record.notes, record.below_moq ? "Below-MOQ exception requested." : "", `Ref ${record.rfq_id}`].filter(Boolean).join(" | ") })
+  });
+  if (!res.ok) throw new Error("vault log failed");
+  if (env.CREATOR_URL) {
+    try { await fetch(env.CREATOR_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(record) }); }
+    catch {}   // the vault already has it; Creator is a copy
+  }
+}
 const MARKETS = ["India", "Africa", "South-East Asia", "Latin America", "Middle East", "CIS", "Other"];
 const DOCS = ["COA", "GMP certificate", "CTD dossier", "Stability data", "Product specification"];
 
@@ -49,6 +78,10 @@ export default {
     }
 
     if (path === "/captcha") return json(await newCaptcha(env));
+    if (path === "/catalog") {
+      try { return json({ catalog: await vaultCatalog(env) }); }
+      catch { return json({ error: "Catalog unavailable." }, 502); }
+    }
 
     // Admin dashboard routes: need a Supabase admin login
     const ADMIN = { "/admin/buyers": adminBuyers, "/admin/buyers/status": adminBuyerStatus,
@@ -87,6 +120,7 @@ export default {
       if (path === "/register") return json(...(await register(body, request, env)));
       if (path === "/login")    return json(...(await login(body, env)));
       if (path === "/rfq")      return json(...(await rfq(body, request, env)));
+      if (path === "/rfq/quick") return json(...(await quickRfq(body, request, env)));
       if (path === "/forgot")   return json(...(await forgotPassword(body, env)));
       if (path === "/reset")    return json(...(await resetPassword(body, env)));
     } catch (e) {
@@ -139,16 +173,19 @@ function captchaSvg(code) {
 }
 
 /* ---------- Auth ---------- */
-async function register({ name, email, password, company }, request, env) {
+async function register({ name, email, password, company, phone }, request, env) {
   email = String(email || "").trim().toLowerCase();
   name = String(name || "").trim().slice(0, 100);
   if (!name || !/^\S+@\S+\.\S+$/.test(email) || String(password || "").length < 8)
     return [{ error: "Name, valid email and an 8+ character password are required." }, 400];
+  phone = String(phone || "").trim().slice(0, 20);
+  if (!/^\+?[\d\s().-]{7,20}$/.test(phone) || phone.replace(/\D/g, "").length < 7)
+    return [{ error: "Enter a valid phone number (with country code, e.g. +91 98765 43210)." }, 400];
   if (await env.USERS.get("user:" + email)) return [{ error: "Account already exists." }, 409];
 
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const hash = await pbkdf2(password, salt);
-  const user = { name, email, company: String(company || "").trim().slice(0, 120), salt: b64(salt), hash: b64(hash),
+  const user = { name, email, phone, company: String(company || "").trim().slice(0, 120), salt: b64(salt), hash: b64(hash),
                  status: "pending", createdAt: new Date().toISOString() };
 
   // Invited by a colleague: join their company, approved straight away
@@ -174,7 +211,7 @@ async function register({ name, email, password, company }, request, env) {
   await env.USERS.put("user:" + email, JSON.stringify(user));
 
   // Ask the admin to approve (a failure here must not break registration)
-  try { await emailApprovalRequest({ name, email, company: String(company || "").trim().slice(0, 120) }, new URL(request.url).origin, env); } catch {}
+  try { await emailApprovalRequest({ name, email, phone, company: String(company || "").trim().slice(0, 120) }, new URL(request.url).origin, env); } catch {}
   return [{ pending: true, message: "Registered. Your account is awaiting admin approval – you will be emailed once approved." }, 201];
 }
 
@@ -457,7 +494,7 @@ async function setApprovalLimit({ limit }, me, env) {
 /* ---------- Sample / audit / sourcing requests ---------- */
 async function createRequest({ kind, node, details }, me, env, request) {
   if (!["sample", "audit", "sourcing", "complaint", "forecast"].includes(kind)) return [{ error: "Unknown request type." }, 400];
-  if (kind !== "sourcing" && !NODE_MOQ[node]) return [{ error: "Choose a product." }, 400];
+  if (kind !== "sourcing" && !(await nodeMoqs(env))[node]) return [{ error: "Choose a product." }, 400];
   const d = details || {};
   let clean, qty = 0;
   if (kind === "sample") {
@@ -627,7 +664,7 @@ async function adminBuyers(_b, admin, env) {
     if (!u) continue;
     if (u.companyId && !(u.companyId in companies)) companies[u.companyId] = await getCompany(u.companyId, env);
     const c = companies[u.companyId];
-    buyers.push({ name: u.name, email: u.email, company: c ? c.name : u.company || "", companyId: u.companyId || "",
+    buyers.push({ name: u.name, email: u.email, phone: u.phone || "", company: c ? c.name : u.company || "", companyId: u.companyId || "",
                   role: u.role || "owner", status: u.status, createdAt: u.createdAt || null,
                   approvalLimit: c ? c.limit || 0 : 0, team: c ? c.members.length : 1 });
   }
@@ -887,6 +924,7 @@ async function emailApprovalRequest(u, origin, env) {
     html: `<h2>New buyer registration</h2>
       <p><b>Name:</b> ${escapeHtml(u.name)}</p>
       <p><b>Email:</b> ${escapeHtml(u.email)}</p>
+      <p><b>Phone:</b> ${u.phone ? `<a href="tel:${escapeHtml(u.phone.replace(/[^\d+]/g, ""))}">${escapeHtml(u.phone)}</a>` : "—"}</p>
       <p><b>Company:</b> ${escapeHtml(u.company || "—")}</p>
       <p><a href="${link}">Review and approve this buyer</a></p>
       <p>If you do not approve, the buyer cannot log in or send RFQs.</p>`
@@ -943,6 +981,7 @@ async function rfq(body, request, env) {
   const docs = (Array.isArray(body.docs) ? body.docs : []).filter(d => DOCS.includes(d));
   const notes = str(body.notes, 500);
   if (!buyer || !items.length) return [{ error: "Invalid RFQ details." }, 400];
+  const NODE_MOQ = await nodeMoqs(env);
   for (const it of items) {
     const moq = NODE_MOQ[it.masked_node_id], qty = Number(it.target_qty);
     if (!moq || !Number.isFinite(qty) || qty < 1) return [{ error: "Invalid RFQ details." }, 400];
@@ -960,9 +999,9 @@ async function rfq(body, request, env) {
     const record = { rfq_id: id, buyer_name: buyer, email: me.email, company: me.company || "",
                      target_qty: qty, masked_node_id: it.masked_node_id, below_moq: belowMoq,
                      market, delivery_by: deliveryBy, documents: docs.join(", "), notes };
-    // 1) Log into Zoho Creator, mapped to the Node ID
-    const cr = await fetch(env.CREATOR_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(record) });
-    if (!cr.ok) { if (!ids.length) return [{ error: "Could not log the inquiry. Please try again." }, 502]; break; }
+    // 1) Log into the Plant Vault (and Zoho Creator), mapped to the Node ID
+    try { await logRfq(record, env); }
+    catch { if (!ids.length) return [{ error: "Could not log the inquiry. Please try again." }, 502]; break; }
     // 2) Save to the company's order history
     orders.unshift({ id, kind: "rfq", node: it.masked_node_id, qty, belowMoq, buyer_name: buyer, createdBy: me.email,
                      market, deliveryBy, docs, notes, status: "Submitted", created: now,
@@ -973,6 +1012,26 @@ async function rfq(body, request, env) {
   }
   await saveOrders(me, orders, env);
   return [{ ok: true, id: ids[0], ids }, 200];
+}
+
+/* Quick RFQ: the storefront popup (Zoho Commerce custom code or js/catalog.js) with just
+   Buyer Name, Email and Target Quantity for one Node ID. No account needed; protected by the CAPTCHA. */
+async function quickRfq(body, request, env) {
+  const buyer = str(body.buyer_name, 100), email = str(body.email, 200).toLowerCase();
+  const node = str(body.masked_node_id, 20).toUpperCase(), qty = Math.floor(Number(body.target_qty));
+  if (!buyer) return [{ error: "Enter your name." }, 400];
+  if (!/^\S+@\S+\.\S+$/.test(email)) return [{ error: "Enter a valid email." }, 400];
+  const moq = (await nodeMoqs(env))[node];
+  if (!moq) return [{ error: "Unknown product." }, 400];
+  if (!Number.isFinite(qty) || qty < 1) return [{ error: "Enter a target quantity." }, 400];
+  const phone = str(body.phone, 20).replace(/[^\d+\s().-]/g, "");
+  const record = { rfq_id: newId("rfq"), buyer_name: buyer, email, phone, company: str(body.company, 120),
+                   target_qty: qty, masked_node_id: node, below_moq: qty < moq,
+                   market: "", delivery_by: "", documents: "", notes: [phone ? "Phone: " + phone : "", str(body.notes, 450)].filter(Boolean).join(" | ") };
+  try { await logRfq(record, env); } catch { return [{ error: "Could not log the inquiry. Please try again." }, 502]; }
+  try { await emailAdmin(record, new URL(request.url).origin, env); } catch {}
+  return [{ ok: true, id: record.rfq_id,
+            message: `Thanks ${buyer}. Your request for ${node} is logged (ref ${record.rfq_id}). We'll reply to ${email}.` }, 200];
 }
 
 /* Buyer actions on a quote: accept (NDA), decline, counter-offer, and team approval */
@@ -1078,12 +1137,13 @@ async function emailAdmin(r, origin, env) {
       <p><b>Node:</b> ${e(r.masked_node_id)}</p>
       <p><b>Buyer:</b> ${e(r.buyer_name)}</p>
       <p><b>Email:</b> ${e(r.email)}</p>
+      ${r.phone ? `<p><b>Phone:</b> <a href="tel:${e(r.phone.replace(/[^0-9+]/g, ""))}">${e(r.phone)}</a></p>` : ""}
       <p><b>Company:</b> ${e(r.company || "—")}</p>
       <p><b>Target quantity:</b> ${e(r.target_qty)}${r.below_moq ? " <b style='color:#b3261e'>(below MOQ – exception requested)</b>" : ""}</p>
       <p><b>Target market:</b> ${e(r.market || "—")} &nbsp; <b>Delivery by:</b> ${e(r.delivery_by || "—")}</p>
       <p><b>Documents requested:</b> ${e(r.documents || "—")}</p>
       ${r.notes ? `<p><b>Notes:</b> ${e(r.notes)}</p>` : ""}
-      <p>The inquiry has been logged in Zoho Creator.</p>`
+      <p>The inquiry has been logged in the Plant Vault${env.CREATOR_URL ? " and Zoho Creator" : ""}, mapped to ${e(r.masked_node_id)}.</p>`
   });
 }
 

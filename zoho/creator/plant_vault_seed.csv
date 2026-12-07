@@ -1,0 +1,4 @@
+Masked_Node_ID,Real_Plant_Name,Factory_Address,License_No,Molecule,Dosage_Form,Certification,MOQ
+NODE-BD-01,Sunrise Lifesciences Pvt Ltd,"Plot 12, Industrial Area, Baddi, HP",DL-HP-2024-0091,Paracetamol 500 mg,Tablets,WHO-GMP,100000
+NODE-GJ-02,Narmada Parenterals Ltd,"Survey 45, GIDC, Ankleshwar, GJ",DL-GJ-2023-1147,Ceftriaxone 1 g,Injectables,Schedule M,25000
+NODE-HP-03,Himalaya Formulations Pvt Ltd,"Khasra 88, Nalagarh Road, HP",DL-HP-2022-0583,Metformin 850 mg,Tablets,WHO-GMP,200000

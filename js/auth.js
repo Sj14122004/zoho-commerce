@@ -6,12 +6,12 @@ const Auth = {
   session() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; } },
   logout() { localStorage.removeItem(SESSION_KEY); },
 
-  async register(name, email, password, captcha, company) {
+  async register(name, email, password, captcha, company, phone) {
     if (DEMO) {
       Auth._demoUser(email, { name: name.trim(), company: (company || "").trim(), createdAt: new Date().toISOString() });
       return Auth._demoLogin({ name: name.trim(), email });
     }
-    const res = await Auth._post("/register", { name, email, password, company, ...captcha });
+    const res = await Auth._post("/register", { name, email, password, company, phone, ...captcha });
     return res.pending ? res : Auth._save(res);   // pending accounts get no session
   },
   async login(email, password, captcha) {
@@ -221,7 +221,7 @@ const Auth = {
       Auth._log(log); return;
     }
     if (kind === "rfq") {
-      const basePrice = f && f.form === "Oral Suspension" ? 0.42 : 0.021;
+      const basePrice = f && f.form === "Injectables" ? 0.42 : 0.021;
       const quote = (price, v) => ({ version: v, price, currency: "USD", leadTime: f ? f.leadTime : "6 weeks",
         validUntil: new Date(now + 30 * 864e5).toISOString().slice(0, 10), incoterm: "FOB", at: at() });
       if (o.status === "Submitted" || o.status === "Under review") {

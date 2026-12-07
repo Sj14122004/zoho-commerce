@@ -1,0 +1,25 @@
+<!--
+  JollyRx – Zoho Commerce custom code
+  Zoho Commerce > Settings (or Site > Manage) > Code Snippets / Header Code > paste this into the FOOTER of all pages.
+
+  What it does:
+   - Hides retail prices and "Add to Cart" / "Buy Now" buttons (CSS below + text match in quick-rfq.js).
+   - Adds a "Request Quote (RFQ)" button to every product whose name or SKU contains a Node ID (e.g. NODE-BD-01).
+   - The button opens a popup for Buyer Name, Email, Phone (optional) and Target Quantity, with a text CAPTCHA.
+   - On submit, the JollyRx Worker logs the RFQ into the Plant Vault and Zoho Creator, mapped to the Node ID,
+     and emails the admin.
+
+  After pasting: send your store's address (e.g. https://jollyrx.zohoecommerce.in) to be added to the
+  Worker's ALLOWED_ORIGIN, otherwise the browser blocks the popup's requests.
+-->
+<style>
+  /* Common Zoho Commerce theme classes for price and cart controls */
+  [class*="product-price"], [class*="productPrice"], [class*="price-container"], .theme-prod-price,
+  [class*="add-to-cart"], [class*="addToCart"], [class*="add_to_cart"], [data-zs-add-to-cart],
+  [class*="buy-now"], [class*="buyNow"], [class*="cart-icon"], [class*="cart-count"] { display: none !important; }
+</style>
+<script>
+  window.JOLLYRX_API = "https://jollyrx-api.jollyrx-storefront.workers.dev";
+  window.JOLLYRX_AUTOTAG = true;
+</script>
+<script src="https://jollyrx-storefront.onrender.com/js/quick-rfq.js" defer></script>

@@ -1,32 +1,33 @@
-/* Public, masked data only. Real plant names, addresses and licence numbers stay in Zoho Creator.
+/* Public, masked data only. Real plant names, addresses and licence numbers stay in the Plant Vault (Zoho Creator / Supabase).
    Region is kept broad on purpose so it cannot identify a plant. */
 const FORMULATIONS = [
+  // Node ID, molecule, form, certification and MOQ mirror the Plant Vault (Worker POST /catalog).
   {
-    node: "NODE-BD-01", molecule: "Metformin HCl 500 mg", form: "Tablet", cert: "WHO-GMP",
+    node: "NODE-BD-01", molecule: "Paracetamol 500 mg", form: "Tablets", cert: "WHO-GMP",
     moq: "100,000 tablets", moqQty: 100000, unit: "tablets",
     pharmacopeia: "IP / BP / USP", dossier: "CTD available", markets: ["India", "Africa", "South-East Asia", "Latin America"],
-    capacity: "120 M tablets / year", leadTime: "6–8 weeks", region: "West India",
-    packaging: "Alu-Alu blister 10×10, HDPE bottle", responseTime: "~24 h", lastAudit: "2026-08-14",
+    capacity: "150 M tablets / year", leadTime: "5–7 weeks", region: "North India",
+    packaging: "Alu-PVC blister 10×10, HDPE bottle", responseTime: "~24 h", lastAudit: "2026-08-14",
     quality: { inspections: "WHO PQ (2025), CDSCO (2026)", warningLetters: "None in 5 years", recalls: "None in 5 years",
                importAlerts: "None", customerAudits: "Allowed (on-site & remote)", qms: "Electronic QMS – deviations & CAPA tracked",
                changeControl: "90 days advance notice to buyers", gmpExpiry: "2027-09-30" }
   },
   {
-    node: "NODE-BD-02", molecule: "Amoxicillin 250 mg", form: "Capsule", cert: "Schedule M",
-    moq: "50,000 capsules", moqQty: 50000, unit: "capsules",
+    node: "NODE-GJ-02", molecule: "Ceftriaxone 1 g", form: "Injectables", cert: "Schedule M",
+    moq: "25,000 vials", moqQty: 25000, unit: "vials",
     pharmacopeia: "IP / BP", dossier: "CTD in preparation", markets: ["India", "Africa"],
-    capacity: "40 M capsules / year", leadTime: "4–6 weeks", region: "North India",
-    packaging: "Blister 10×10, strip", responseTime: "~48 h", lastAudit: "2026-03-02",
+    capacity: "8 M vials / year", leadTime: "6–8 weeks", region: "West India",
+    packaging: "Dry powder vial with WFI ampoule, carton of 1", responseTime: "~48 h", lastAudit: "2026-03-02",
     quality: { inspections: "CDSCO (2025)", warningLetters: "None in 5 years", recalls: "1 voluntary recall (2022, labelling) – closed",
                importAlerts: "None", customerAudits: "Allowed (on-site)", qms: "Paper-based QMS, digitising 2027",
                changeControl: "60 days advance notice to buyers", gmpExpiry: "2027-01-15" }
   },
   {
-    node: "NODE-BD-03", molecule: "Paracetamol 120 mg/5 mL", form: "Oral Suspension", cert: "WHO-GMP",
-    moq: "20,000 bottles", moqQty: 20000, unit: "bottles",
+    node: "NODE-HP-03", molecule: "Metformin 850 mg", form: "Tablets", cert: "WHO-GMP",
+    moq: "200,000 tablets", moqQty: 200000, unit: "tablets",
     pharmacopeia: "IP / BP / USP", dossier: "CTD available", markets: ["India", "Africa", "Middle East", "CIS"],
-    capacity: "6 M bottles / year", leadTime: "5–7 weeks", region: "South India",
-    packaging: "60 mL PET bottle with measuring cup", responseTime: "~24 h", lastAudit: "2026-06-20",
+    capacity: "200 M tablets / year", leadTime: "6–8 weeks", region: "North India",
+    packaging: "Alu-Alu blister 10×10, HDPE bottle", responseTime: "~24 h", lastAudit: "2026-06-20",
     quality: { inspections: "WHO PQ (2024), CDSCO (2025), NAFDAC (2025)", warningLetters: "None in 5 years", recalls: "None in 5 years",
                importAlerts: "None", customerAudits: "Allowed (on-site, remote & questionnaire)", qms: "Electronic QMS – deviations & CAPA tracked",
                changeControl: "90 days advance notice to buyers", gmpExpiry: "2028-02-28" }

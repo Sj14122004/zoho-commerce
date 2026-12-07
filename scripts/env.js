@@ -19,7 +19,7 @@ const get = (k, d = "") => process.env[k] || env[k] || d;
 const PUBLIC = ["API_BASE", "AI_CHAT"];
 const SERVER = ["JWT_SECRET", "CREATOR_URL", "RESEND_API_KEY",
                 "ADMIN_EMAIL", "FROM_EMAIL", "ALLOWED_ORIGIN", "GEMINI_API_KEY", "GEMINI_MODEL",
-                "SUPABASE_URL", "SUPABASE_ANON_KEY"];
+                "SUPABASE_URL", "SUPABASE_ANON_KEY", "VAULT_RFQ_KEY"];
 
 const cmd = process.argv[2];
 
@@ -34,7 +34,7 @@ if (cmd === "config") {
 } else if (cmd === "secrets") {
   const secrets = {};
   for (const k of SERVER) if (get(k)) secrets[k] = get(k);
-  const missing = SERVER.filter(k => !secrets[k] && !k.startsWith("GEMINI_"));
+  const missing = SERVER.filter(k => !secrets[k] && !k.startsWith("GEMINI_") && k !== "CREATOR_URL");
   if (missing.length) console.warn("Warning: empty in .env -> " + missing.join(", "));
   const r = spawnSync("npx", ["--yes", "wrangler", "secret", "bulk"],
     { cwd: root, input: JSON.stringify(secrets), stdio: ["pipe", "inherit", "inherit"], shell: true });
