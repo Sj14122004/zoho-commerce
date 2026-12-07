@@ -26,8 +26,8 @@ const AssistantKB = (function () {
     {
       keys: ["regist", "sign up", "signup", "account", "join", "approval", "approve"],
       text:
-        "Registration: press “Register as buyer”, give your name, work email, company and a" +
-        " password. Your details go to the JollyRx admin for approval. After approval you get" +
+        "Registration: press “Register as buyer”, give your name, work email, company, phone" +
+        " number and a password. Your details go to the JollyRx admin for approval. After approval you get" +
         " an email and can log in."
     },
     {

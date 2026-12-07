@@ -5,6 +5,7 @@
     { key: "name", ask: "What is your full name?" },
     { key: "email", ask: "What is your work email? (the admin will use it to contact you)" },
     { key: "company", ask: "Which company do you represent?" },
+    { key: "phone", ask: "What is your phone number? (with country code, e.g. +91 98765 43210)" },
     {
       key: "password",
       ask:
@@ -147,6 +148,17 @@
       bot("That doesn't look like a valid email. Try again.");
       return;
     }
+    if (
+      s.key === "phone" &&
+      (!/^\+?[\d\s().-]{7,20}$/.test(text) || text.replace(/\D/g, "").length < 7)
+    ) {
+      say(text, "me");
+      bot(
+        "That doesn't look like a valid phone number. Include the country code," +
+          " e.g. +91 98765 43210."
+      );
+      return;
+    }
     if (s.key === "password" && text.length < 8) {
       say("••••", "me");
       bot("Password must be at least 8 characters.");
@@ -184,7 +196,7 @@
       b.disabled = true;
       const d = reg.data;
       try {
-        const res = await Auth.register(d.name, d.email, d.password, cap.payload(), d.company);
+        const res = await Auth.register(d.name, d.email, d.password, cap.payload(), d.company, d.phone);
         holder.remove();
         go.remove();
         endReg();
