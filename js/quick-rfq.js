@@ -72,12 +72,10 @@
       <form class="jrx-modal" novalidate>
         <h3 id="jrxTitle">Request a quote</h3>
         <p class="jrx-sub"></p>
-        <label>Buyer name<input name="buyer_name" required maxlength="100" autocomplete="name">` +
-        `</label>
-        <label>Email<input name="email" type="email" required maxlength="200"` +
+        <label>Account email<input name="email" type="email" required maxlength="200"` +
         ` autocomplete="email"></label>
-        <label>Phone (optional)<input name="phone" type="tel" maxlength="20" autocomplete="tel"` +
-        ` inputmode="tel" placeholder="+91 98765 43210"></label>
+        <label>Password<input name="password" type="password" required` +
+        ` autocomplete="current-password"></label>
         <label>Target quantity<input name="target_qty" type="number" min="1" step="1" required>` +
         `</label>
         <label>Type the code<div class="jrx-cap"><span></span><button type="button" title="New` +
@@ -142,7 +140,7 @@
       : nodeId;
     if (p) form.target_qty.value = p.moq;
     overlay.classList.add("open");
-    form.buyer_name.focus();
+    form.email.focus();
     newCaptcha();
   }
 
@@ -150,17 +148,16 @@
     e.preventDefault();
     const f = form,
       qty = Number(f.target_qty.value);
-    if (!f.buyer_name.value.trim()) return say("Enter your name.");
     if (!/^\S+@\S+\.\S+$/.test(f.email.value.trim())) return say("Enter a valid email.");
+    if (!f.password.value) return say("Enter your password. Only approved buyers can order.");
     if (!(qty >= 1)) return say("Enter a target quantity.");
     if (!f.captcha_answer.value.trim()) return say("Type the code shown.");
     say("Submitting…", true);
     try {
       const r = await call("/rfq/quick", {
         masked_node_id: current.node,
-        buyer_name: f.buyer_name.value.trim(),
         email: f.email.value.trim(),
-        phone: f.phone.value.trim(),
+        password: f.password.value,
         target_qty: qty,
         captcha_token: capToken,
         captcha_answer: f.captcha_answer.value.trim()

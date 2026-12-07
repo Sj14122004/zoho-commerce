@@ -107,19 +107,27 @@ export async function register({ name, email, password, company, phone }, reques
   ];
 }
 
-export async function login({ email, password }, env) {
+export async function checkLogin(email, password, env) {
   email = String(email || "")
     .trim()
     .toLowerCase();
   const raw = await env.USERS.get("user:" + email);
-  const bad = [{ error: "Invalid email or password." }, 401];
+  const bad = { error: [{ error: "Invalid email or password." }, 401] };
   if (!raw) return bad;
   const u = JSON.parse(raw);
   const hash = await pbkdf2(String(password || ""), unb64(u.salt));
   if (!timingSafeEqual(b64(hash), u.hash)) return bad;
   if (u.status === "rejected")
-    return [{ error: "This account is not active. Please contact JollyRx." }, 403];
-  if (u.status !== "approved") return [{ error: "Your account is awaiting admin approval." }, 403];
+    return { error: [{ error: "This account is not active. Please contact JollyRx." }, 403] };
+  if (u.status !== "approved")
+    return { error: [{ error: "Your account is awaiting admin approval." }, 403] };
+  return { user: u };
+}
+
+export async function login({ email, password }, env) {
+  const { user: u, error } = await checkLogin(email, password, env);
+  if (error) return error;
+  email = u.email;
   return [
     {
       token: await signJWT({ email, name: u.name }, env.JWT_SECRET),

@@ -1,6 +1,7 @@
 import { DOCS, MARKETS } from "../lib/constants.js";
 import { emailAdmin } from "../lib/notify.js";
-import { authUser, loadOrders, saveOrders } from "../lib/store.js";
+import { authUser, ensureCompany, loadOrders, saveOrders } from "../lib/store.js";
+import { checkLogin } from "./auth.js";
 import { newId, str } from "../lib/util.js";
 import { logRfq, nodeMoqs } from "../lib/vault.js";
 
@@ -92,22 +93,23 @@ export async function rfq(body, request, env) {
 }
 
 export async function quickRfq(body, request, env) {
-  const buyer = str(body.buyer_name, 100),
-    email = str(body.email, 200).toLowerCase();
+  const { user: me, error } = await checkLogin(body.email, body.password, env);
+  if (error) return error;
+  await ensureCompany(me, env);
+  const buyer = me.name,
+    email = me.email;
   const node = str(body.masked_node_id, 20).toUpperCase(),
     qty = Math.floor(Number(body.target_qty));
-  if (!buyer) return [{ error: "Enter your name." }, 400];
-  if (!/^\S+@\S+\.\S+$/.test(email)) return [{ error: "Enter a valid email." }, 400];
   const moq = (await nodeMoqs(env))[node];
   if (!moq) return [{ error: "Unknown product." }, 400];
   if (!Number.isFinite(qty) || qty < 1) return [{ error: "Enter a target quantity." }, 400];
-  const phone = str(body.phone, 20).replace(/[^\d+\s().-]/g, "");
+  const phone = me.phone || "";
   const record = {
     rfq_id: newId("rfq"),
     buyer_name: buyer,
     email,
     phone,
-    company: str(body.company, 120),
+    company: me.company || "",
     target_qty: qty,
     masked_node_id: node,
     below_moq: qty < moq,
@@ -121,6 +123,32 @@ export async function quickRfq(body, request, env) {
   } catch {
     return [{ error: "Could not log the inquiry. Please try again." }, 502];
   }
+  const now = new Date().toISOString(),
+    belowMoq = qty < moq;
+  const orders = await loadOrders(me, env);
+  orders.unshift({
+    id: record.rfq_id,
+    kind: "rfq",
+    node,
+    qty,
+    belowMoq,
+    buyer_name: buyer,
+    createdBy: email,
+    market: "",
+    deliveryBy: "",
+    docs: [],
+    notes: str(body.notes, 450),
+    status: "Submitted",
+    created: now,
+    history: [
+      {
+        status: "Submitted",
+        at: now,
+        note: belowMoq ? "Below-MOQ quantity requested – subject to approval / surcharge." : ""
+      }
+    ]
+  });
+  await saveOrders(me, orders, env);
   try {
     await emailAdmin(record, new URL(request.url).origin, env);
   } catch {}

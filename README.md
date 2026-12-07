@@ -46,7 +46,7 @@ All data is fictional.
 | Mapped to a public Masked Node ID + Molecule, Dosage Form, Certification, MOQ | `NODE-BD-01`, `NODE-GJ-02`, `NODE-HP-03` |
 | Storefront shows only Node ID, Dosage Form, Certification, MOQ | `catalog.html` + `js/data.js`; Worker `/catalog` returns masked columns only |
 | Hide retail pricing and "Add to Cart" | No prices or cart on this storefront · `zoho/commerce/custom-code.html` hides them on Zoho Commerce |
-| "Request Quote (RFQ)" popup with Buyer Name, Email, Target Quantity | `js/quick-rfq.js` (guests, and Zoho Commerce) · full RFQ form for logged-in buyers |
+| "Request Quote (RFQ)" popup with account Email, Password, Target Quantity (approved buyers only) | `js/quick-rfq.js` (Zoho Commerce storefront) · full RFQ form for logged-in buyers |
 | Inquiry logged back to the vault mapped to the Node ID | Worker `/rfq/quick` and `/rfq` → `log_rfq_from_api()` (and Zoho Creator `log_rfq` Custom API) |
 
 Beyond the brief: buyer accounts with admin approval (with phone number for follow-up), quotes,
