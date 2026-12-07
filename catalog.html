@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulations – JollyRx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>if (localStorage.getItem("jollyrx_session")) document.documentElement.classList.add("logged-in");</script>
+</head>
+<body>
+
+<header class="hero page-hero" style="padding-bottom:0">
+  <div class="container">
+    <nav class="nav">
+      <a href="index.html" class="logo"><b>+</b> JollyRx</a>
+      <ul id="menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#how">How it works</a></li>
+        <li><a href="catalog.html">Formulations</a></li>
+      </ul>
+      <a href="#orders" class="bell" id="bell" hidden title="RFQ updates">🔔<span id="bellCount"></span></a>
+      <a href="login.html" class="btn btn-light" id="authLink">Log in</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+    </nav>
+    <div class="title">
+      <h1>Masked Formulations</h1>
+      <p>Verified plants, identified only by Node ID. Request a quote to unlock full details.</p>
+    </div>
+  </div>
+</header>
+
+<main class="alt portal">
+  <div class="container">
+
+    <!-- PRODUCTS -->
+    <section class="view" data-view="products">
+      <div class="welcome" id="welcome"></div>
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search molecule, dosage form or Node ID…" aria-label="Search products">
+        <select id="fCert" aria-label="Certification"><option value="">All certifications</option></select>
+        <select id="fForm" aria-label="Dosage form"><option value="">All dosage forms</option></select>
+        <select id="fMarket" aria-label="Market"><option value="">All markets</option></select>
+      </div>
+      <div class="toolbar toolbar-2">
+        <label class="inline">Target country
+          <select id="fCountry" aria-label="Target country"><option value="">Any country</option></select></label>
+        <label class="check" id="eligWrap" hidden><input type="checkbox" id="onlyEligible"> Only eligible nodes</label>
+        <span class="toolbar-spacer"></span>
+        <button type="button" class="btn btn-ghost" id="csvBtn" title="CSV with columns: node, quantity">⬆ Upload RFQ list (CSV)</button>
+        <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+      </div>
+      <p class="elig-note" id="eligNote" hidden></p>
+      <p class="count" id="resultCount"></p>
+      <div class="catalog" id="catalog"></div>
+      <div class="empty" id="noResults" hidden>No products match your search.</div>
+      <div class="sourcing-banner">
+        <div><b>Can't find your molecule?</b><span>Tell us what you need – we'll check our partner plants and come back with a match.</span></div>
+        <button type="button" class="btn btn-primary" id="sourcingBtn">Post a sourcing request</button>
+      </div>
+    </section>
+
+    <!-- ORDER HISTORY -->
+    <section class="view" data-view="orders" hidden>
+      <div class="view-head">
+        <h2>Order history</h2>
+        <div class="toolbar" style="margin:0">
+          <select id="fKind" aria-label="Filter by type"><option value="">All types</option><option value="rfq">RFQs</option><option value="sample">Samples</option><option value="audit">Audits</option><option value="sourcing">Sourcing</option><option value="complaint">Complaints</option><option value="forecast">Forecasts</option></select>
+          <select id="fStatus" aria-label="Filter by status"><option value="">All statuses</option></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="orders">
+          <thead><tr><th>ID</th><th>Type</th><th>Product</th><th>Quantity</th><th>Date</th><th>Status</th><th></th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="noOrders" hidden>No RFQs yet. <a href="#products">Browse products</a> and request a quote.</div>
+    </section>
+
+    <!-- ORDER STATUS -->
+    <section class="view" data-view="track" hidden>
+      <h2>Track order status</h2>
+      <form class="toolbar" id="trackForm">
+        <input id="trackId" placeholder="Enter an ID, e.g. RFQ-7K2M9Q or SMP-4H8D2A" aria-label="RFQ ID" required>
+        <button class="btn btn-primary">Track</button>
+      </form>
+      <div id="trackResult"></div>
+    </section>
+
+    <!-- MY ACCOUNT -->
+    <section class="view" data-view="account" hidden>
+      <h2>My account</h2>
+      <div class="card profile" id="profile"></div>
+
+      <h3 class="sec-title">Dashboard</h3>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid-2 charts">
+        <figure class="card chart-card">
+          <figcaption>Requests by status</figcaption>
+          <div id="chartStatus" class="meter-list"></div>
+        </figure>
+        <figure class="card chart-card">
+          <figcaption>Requests per month</figcaption>
+          <div id="chartMonths" class="columns"></div>
+          <div class="chart-tip" id="chartTip" hidden></div>
+        </figure>
+      </div>
+      <details class="table-view"><summary>View dashboard data as a table</summary><div id="dashTable"></div></details>
+
+      <h3 class="sec-title">Company team</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="teamName" style="margin-top:0">Team</h3>
+          <ul class="team-list" id="teamList"></ul>
+        </div>
+        <div class="card" id="teamAdmin">
+          <form id="inviteForm">
+            <h3 style="margin-top:0">Invite a colleague</h3>
+            <label>Email<input type="email" name="email" required></label>
+            <label>Role<select name="role"><option value="buyer">Buyer – can request & accept within the limit</option><option value="approver">Approver – approves large quotes</option></select></label>
+            <button class="btn btn-primary" style="margin-top:12px">Send invite</button>
+            <div class="form-msg"></div>
+          </form>
+          <form id="limitForm" style="margin-top:22px">
+            <h3>Approval limit</h3>
+            <p class="sub">Quotes above this value (in the quote's currency) need an approver. 0 = no limit.</p>
+            <label>Limit<input type="number" name="limit" min="0" step="1"></label>
+            <button class="btn btn-ghost" style="margin-top:12px">Save limit</button>
+            <div class="form-msg"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" data-view="settings" hidden>
+      <h2>Settings</h2>
+      <div class="grid-2">
+        <form class="card" id="profileForm">
+          <h3>Profile</h3>
+          <label>Full name<input name="name" required minlength="2" autocomplete="name"></label>
+          <label>Company<input name="company" autocomplete="organization"></label>
+          <label>Email<input name="email" disabled></label>
+          <button class="btn btn-primary" style="margin-top:16px">Save profile</button>
+          <div class="form-msg"></div>
+        </form>
+        <form class="card" id="passwordForm">
+          <h3>Change password</h3>
+          <label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
+          <label>New password<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+          <label>Confirm new password<input type="password" name="confirm" required minlength="8" autocomplete="new-password"></label>
+          <button class="btn btn-primary" style="margin-top:16px">Update password</button>
+          <div class="form-msg"></div>
+        </form>
+      </div>
+      <div class="card demo-role" id="demoRoleCard" hidden>
+        <h3 style="margin-top:0">Demo: act as a team role</h3>
+        <p class="sub">Demo mode only – switch role to try the approval workflow (set an approval limit under Account first).</p>
+        <select id="demoRole"><option value="owner">Owner</option><option value="approver">Approver</option><option value="buyer">Buyer</option></select>
+      </div>
+    </section>
+
+    <!-- CONTACT ADMIN -->
+    <section class="view" data-view="contact" hidden>
+      <h2>Contact admin</h2>
+      <form class="card contact-card" id="contactForm">
+        <p class="sub">Questions about a quote, documents or your account? The admin replies to your registered email.</p>
+        <label>Subject<input name="subject" required maxlength="120"></label>
+        <label>Related request (optional)<select name="rfq_id"><option value="">None</option></select></label>
+        <label>Message<textarea name="message" rows="6" required minlength="5" maxlength="3000"></textarea></label>
+        <button class="btn btn-primary" style="margin-top:16px">Send message</button>
+        <div class="form-msg"></div>
+      </form>
+    </section>
+
+  </div>
+</main>
+
+<!-- RFQ popup: one or many products -->
+<div class="overlay" id="overlay">
+  <form class="modal modal-wide" id="rfqForm">
+    <h3>Request Quote (RFQ)</h3>
+    <p class="sub">Free for buyers, no commitment. Replies go to <b id="buyerEmail"></b></p>
+    <div id="rfqItems" class="rfq-items"></div>
+    <label class="check below-moq" id="belowMoqWrap" hidden><input type="checkbox" name="below_moq_ok"> Request below MOQ – I understand it may cost more or need the plant's approval</label>
+    <label>Buyer Name<input name="buyer_name" required></label>
+    <div class="two">
+      <label>Target market<select name="market" id="marketSel" required><option value="">Choose…</option></select></label>
+      <label>Required by<input type="date" name="delivery_by" id="deliveryBy"></label>
+    </div>
+    <fieldset class="docs"><legend>Documents needed (optional)</legend><div id="docChecks"></div></fieldset>
+    <label>Notes (packaging, strength, regulatory needs)<textarea name="notes" rows="2" maxlength="500"></textarea></label>
+    <div id="captcha"></div>
+    <div class="row">
+      <button type="button" class="btn btn-ghost" id="cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="rfqSubmit">Submit RFQ</button>
+    </div>
+    <div id="msg"></div>
+  </form>
+</div>
+
+<!-- Product details popup -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal modal-wide">
+    <div id="detailBody"></div>
+    <div class="detail-actions">
+      <button class="btn btn-primary" id="dRfq" type="button">Request Quote</button>
+      <button class="btn btn-ghost" id="dList" type="button">+ RFQ list</button>
+      <button class="btn btn-ghost" id="dSample" type="button">Request sample</button>
+      <button class="btn btn-ghost" id="dAudit" type="button">Request audit</button>
+      <button class="btn btn-ghost" id="dForecast" type="button">Share forecast</button>
+      <label class="compare-tick"><input type="checkbox" id="dCmp"> Compare</label>
+      <button class="link-btn" id="dClose" type="button" style="margin:0 0 0 auto">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sample / audit / sourcing request popup -->
+<div class="overlay" id="reqOverlay">
+  <form class="modal modal-wide" id="reqForm">
+    <h3 id="reqTitle">Request</h3>
+    <p class="sub" id="reqSub"></p>
+    <div id="reqFields"></div>
+    <div class="row">
+      <button type="button" class="btn btn-ghost" id="reqCancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="reqSubmit">Send request</button>
+    </div>
+    <div class="form-msg" id="reqMsg"></div>
+  </form>
+</div>
+
+<!-- Compare popup -->
+<div class="overlay" id="cmpOverlay">
+  <div class="modal modal-xl">
+    <div class="view-head"><h3 style="margin:0">Compare nodes</h3><button class="btn btn-ghost" id="cmpClose" type="button">Close</button></div>
+    <div class="table-wrap"><table class="orders cmp-table" id="cmpTable"></table></div>
+  </div>
+</div>
+
+<!-- Bottom tray: compare + RFQ list -->
+<div class="tray" id="tray" hidden>
+  <div class="tray-part" id="cmpPart" hidden>
+    <span id="cmpLabel"></span>
+    <button class="btn btn-light" id="cmpGo" type="button">Compare</button>
+    <button class="link-btn tray-link" id="cmpClear" type="button">Clear</button>
+  </div>
+  <div class="tray-part" id="listPart" hidden>
+    <select id="listSel" aria-label="RFQ list" class="list-sel"></select>
+    <span id="listLabel"></span>
+    <button class="link-btn tray-link" id="listNew" type="button" title="Start a new named list">+ New list</button>
+    <button class="btn btn-light" id="listGo" type="button">Request quotes</button>
+    <button class="link-btn tray-link" id="listClear" type="button">Clear</button>
+  </div>
+</div>
+
+<footer>© 2026 JollyRx</footer>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/requests.js"></script>
+<script src="js/portal.js"></script>
+<script src="js/assistant.js"></script>
+</body>
+</html>

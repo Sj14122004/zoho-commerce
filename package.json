@@ -1,0 +1,12 @@
+{
+  "name": "jollyrx-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/env.js config",
+    "prestart": "node scripts/env.js config",
+    "start": "npx --yes serve . -l 3000",
+    "worker:dev": "npx --yes wrangler dev",
+    "worker:deploy": "node scripts/env.js secrets && npx --yes wrangler deploy"
+  }
+}

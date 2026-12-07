@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JollyRx – B2B Pharmaceutical Contract Manufacturing</title>
+<meta name="description" content="JollyRx connects pharma buyers with verified WHO-GMP and Schedule M manufacturing plants through a confidential, masked network.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>/* logged-in buyers only see the products */ if (localStorage.getItem("jollyrx_session")) location.replace("catalog.html");</script>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero" id="home">
+  <div class="container">
+    <nav class="nav">
+      <a href="index.html" class="logo"><b>+</b> JollyRx</a>
+      <ul id="menu">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#nodes">Network</a></li>
+        <li><a href="catalog.html">Formulations</a></li>
+      </ul>
+      <a href="catalog.html" class="btn btn-light">Request Quote</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+    </nav>
+
+    <div class="hero-body">
+      <div>
+        <span class="pill">● Verified WHO-GMP &amp; Schedule M plants</span>
+        <h1>PHARMA<br>SOURCING</h1>
+        <p class="lead">JollyRx is a B2B contract-manufacturing platform that connects buyers with certified pharmaceutical plants, while keeping every plant's identity confidential.</p>
+        <a href="catalog.html" class="btn btn-primary">Explore formulations</a>
+      </div>
+      <aside class="hero-card">
+        <h3>What JollyRx does</h3>
+        <p>One trusted gateway between buyers and manufacturers.</p>
+        <ul>
+          <li>Lists formulations under a masked Node ID</li>
+          <li>Shows dosage form, certification &amp; MOQ</li>
+          <li>Handles quotes through a simple RFQ</li>
+          <li>Discloses plant details only after qualification</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about">
+      <div class="big-stat">100%<small>plant identities kept confidential</small></div>
+      <div>
+        <div class="eyebrow">About JollyRx</div>
+        <h2>Trusted contract manufacturing, delivered through a masked network.</h2>
+        <p>Sourcing pharmaceuticals usually means sharing sensitive supplier details too early. JollyRx removes that risk. Every manufacturing plant is represented by a public Node ID, so buyers can compare molecules, dosage forms, certifications and minimum order quantities without ever seeing the factory name, address or licence number.</p>
+        <p>When a buyer is ready, they raise a Request for Quote. Our team qualifies the inquiry and only then connects both sides.</p>
+        <a href="catalog.html" class="btn btn-primary" style="margin-top:12px">Explore more</a>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div><strong>3</strong><span>Verified manufacturing nodes</span></div>
+      <div><strong>WHO-GMP</strong><span>&amp; Schedule M certified</span></div>
+      <div><strong>0</strong><span>Real plant names exposed</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="alt" id="how">
+  <div class="container">
+    <div class="sec-head">
+      <div class="eyebrow">How it works</div>
+      <h2>From discovery to quote in three simple steps</h2>
+      <p>No retail checkout. Pharma procurement is quote-driven, so the whole flow is built around RFQs.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card"><div class="step-no">01</div><h3>Browse masked nodes</h3><p>View formulations by Node ID with dosage form, certification and MOQ. No prices, no cart.</p></div>
+      <div class="card"><div class="step-no">02</div><h3>Request a quote</h3><p>Submit your name, email and target quantity through a quick RFQ form tied to the Node ID.</p></div>
+      <div class="card"><div class="step-no">03</div><h3>Get matched securely</h3><p>Your inquiry is logged in our internal vault and the plant is revealed only after qualification.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section>
+  <div class="container">
+    <div class="sec-head">
+      <div class="eyebrow">Why JollyRx</div>
+      <h2>Built for confidentiality and compliance</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card"><div class="icon">🔒</div><h3>Confidential by design</h3><p>Real plant name, address and licence number live only in our internal Plant Vault.</p></div>
+      <div class="card"><div class="icon">✔</div><h3>Certified plants</h3><p>Every node holds WHO-GMP or Schedule M certification before it is listed.</p></div>
+      <div class="card"><div class="icon">⚡</div><h3>Fast RFQ workflow</h3><p>Each inquiry is captured instantly and mapped to the correct Node ID for follow-up.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- NODES PREVIEW -->
+<section class="alt" id="nodes">
+  <div class="container">
+    <div class="sec-head">
+      <div class="eyebrow">Our network</div>
+      <h2>Featured manufacturing nodes</h2>
+      <p>A glimpse of what is available. Open the formulations page for the full list and to request a quote.</p>
+    </div>
+    <div class="grid-3" id="preview"></div>
+    <div class="center"><a href="catalog.html" class="btn btn-primary">View all formulations</a></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section>
+  <div class="container">
+    <div class="cta">
+      <h2>Ready to source with confidence?</h2>
+      <p>Browse the masked network and send your first RFQ in under a minute.</p>
+      <a href="catalog.html" class="btn btn-light">Request Quote (RFQ)</a>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 JollyRx · B2B pharmaceutical contract manufacturing</footer>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/assistant.js"></script>
+</body>
+</html>

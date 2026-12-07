@@ -1,0 +1,9 @@
+# Cloudflare Worker (API). All keys come from .env – see scripts/env.js.
+name = "jollyrx-api"
+main = "worker/worker.js"
+compatibility_date = "2025-01-01"
+
+# Create with: npx wrangler kv namespace create USERS   (then paste the id here)
+[[kv_namespaces]]
+binding = "USERS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"

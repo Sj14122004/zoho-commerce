@@ -1,0 +1,22 @@
+# Render Blueprint – static storefront.
+# The API (worker/) runs on Cloudflare Workers, not here. Until it is deployed,
+# leave API_BASE empty and the site runs in demo mode.
+services:
+  - type: web
+    name: jollyrx-storefront
+    runtime: static
+    # Builds js/config.js (public keys only) from the env vars below
+    buildCommand: npm run build
+    staticPublishPath: .
+    envVars:
+      - key: API_BASE
+        value: ""
+      - key: AI_CHAT
+        value: "false"
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
