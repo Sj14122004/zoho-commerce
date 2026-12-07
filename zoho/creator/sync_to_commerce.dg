@@ -1,14 +1,3 @@
-/*
- * Zoho Creator – Workflow: publish masked product to Zoho Commerce
- * Creator > Workflow > Form workflow > Plant_Vault > "Successful form submission" (Created or Edited)
- *
- * Needs a Connection named "zoho_commerce" (Creator > Connections > Zoho OAuth > Zoho Commerce,
- * scope ZohoCommerce.items.ALL) and your Commerce organization ID (Commerce > Settings > Organization).
- * Only the masked fields leave the vault: Node ID, Molecule, Dosage Form, Certification, MOQ.
- * Real_Plant_Name, Factory_Address and License_No are never sent.
- *
- * API domain: use commerce.zoho.in (India DC) or commerce.zoho.com (US DC), matching your account.
- */
 orgId = "YOUR_COMMERCE_ORG_ID";
 apiBase = "https://commerce.zoho.in/store/api/v1";
 headers = Map();
@@ -17,7 +6,10 @@ headers.put("X-com-zoho-store-organizationid",orgId);
 product = Map();
 product.put("name",input.Masked_Node_ID + " – " + input.Molecule);
 product.put("sku",input.Masked_Node_ID);
-product.put("description","Dosage form: " + input.Dosage_Form + " | Certification: " + input.Certification + " | MOQ: " + input.MOQ + " units. Request a quote for pricing.");
+description = "Dosage form: " + input.Dosage_Form;
+description = description + " | Certification: " + input.Certification;
+description = description + " | MOQ: " + input.MOQ + " units. Request a quote for pricing.";
+product.put("description",description);
 product.put("product_type","goods");
 product.put("rate",0);
 product.put("show_in_storefront",true);

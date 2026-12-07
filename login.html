@@ -1,64 +1,118 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buyer Login – JollyRx</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body class="auth-page">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Buyer Login – JollyRx</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/home.css" />
+    <link rel="stylesheet" href="css/catalog.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <link rel="stylesheet" href="css/portal.css" />
+    <link rel="stylesheet" href="css/products.css" />
+    <link rel="stylesheet" href="css/track.css" />
+    <link rel="stylesheet" href="css/features.css" />
+    <link rel="stylesheet" href="css/orders.css" />
+    <link rel="stylesheet" href="css/team.css" />
+  </head>
+  <body class="auth-page">
+    <div class="auth-wrap">
+      <a href="index.html" class="logo auth-logo"><b>+</b> JollyRx</a>
+      <form class="modal auth-card" id="authForm">
+        <div class="tabs">
+          <button type="button" class="tab active" data-mode="login">Log in</button>
+          <button type="button" class="tab" data-mode="register">Register</button>
+        </div>
+        <p class="sub">Buyer accounts are required to request quotes.</p>
 
-<div class="auth-wrap">
-  <a href="index.html" class="logo auth-logo"><b>+</b> JollyRx</a>
-  <form class="modal auth-card" id="authForm">
-    <div class="tabs">
-      <button type="button" class="tab active" data-mode="login">Log in</button>
-      <button type="button" class="tab" data-mode="register">Register</button>
+        <div id="nameRow" hidden>
+          <label>Full name<input name="name" autocomplete="name" /></label>
+          <label
+            >Phone number<input
+              type="tel"
+              name="phone"
+              autocomplete="tel"
+              inputmode="tel"
+              placeholder="+91 98765 43210"
+              maxlength="20"
+          /></label>
+        </div>
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        <label
+          >Password<input
+            type="password"
+            name="password"
+            required
+            minlength="8"
+            autocomplete="current-password"
+        /></label>
+
+        <a href="#forgot" class="forgot-link" id="forgotLink">Forgot password?</a>
+
+        <div id="captcha"></div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 16px" id="submitBtn">
+          Log in
+        </button>
+        <div id="msg"></div>
+      </form>
+
+      <form class="modal auth-card" id="forgotForm" hidden>
+        <h3>Reset your password</h3>
+
+        <div id="fStep1">
+          <p class="sub">Enter your account email. We'll send a 6-digit code to it.</p>
+          <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        </div>
+
+        <div id="fStep2" hidden>
+          <p class="sub">Enter the code sent to <b id="fEmail"></b> and choose a new password.</p>
+          <label
+            >6-digit code<input
+              name="otp"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              autocomplete="one-time-code"
+              class="otp-input"
+          /></label>
+          <label
+            >New password<input
+              type="password"
+              name="password"
+              minlength="8"
+              autocomplete="new-password"
+          /></label>
+          <label
+            >Confirm new password<input
+              type="password"
+              name="confirm"
+              minlength="8"
+              autocomplete="new-password"
+          /></label>
+          <button type="button" class="link-btn" id="resend">Didn't get it? Send a new code</button>
+        </div>
+
+        <div id="fCaptcha"></div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 16px" id="fSubmit">
+          Send code
+        </button>
+        <button type="button" class="link-btn" id="backToLogin" style="margin-top: 12px">
+          ← Back to log in
+        </button>
+        <div id="fMsg"></div>
+      </form>
     </div>
-    <p class="sub">Buyer accounts are required to request quotes.</p>
 
-    <div id="nameRow" hidden>
-      <label>Full name<input name="name" autocomplete="name"></label>
-      <label>Phone number<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" maxlength="20"></label>
-    </div>
-    <label>Email<input type="email" name="email" required autocomplete="email"></label>
-    <label>Password<input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
-
-    <a href="#forgot" class="forgot-link" id="forgotLink">Forgot password?</a>
-
-    <div id="captcha"></div>
-    <button class="btn btn-primary" style="width:100%;margin-top:16px" id="submitBtn">Log in</button>
-    <div id="msg"></div>
-  </form>
-
-  <!-- Forgot password: email OTP -->
-  <form class="modal auth-card" id="forgotForm" hidden>
-    <h3>Reset your password</h3>
-
-    <div id="fStep1">
-      <p class="sub">Enter your account email. We'll send a 6-digit code to it.</p>
-      <label>Email<input type="email" name="email" required autocomplete="email"></label>
-    </div>
-
-    <div id="fStep2" hidden>
-      <p class="sub">Enter the code sent to <b id="fEmail"></b> and choose a new password.</p>
-      <label>6-digit code<input name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" class="otp-input"></label>
-      <label>New password<input type="password" name="password" minlength="8" autocomplete="new-password"></label>
-      <label>Confirm new password<input type="password" name="confirm" minlength="8" autocomplete="new-password"></label>
-      <button type="button" class="link-btn" id="resend">Didn't get it? Send a new code</button>
-    </div>
-
-    <div id="fCaptcha"></div>
-    <button class="btn btn-primary" style="width:100%;margin-top:16px" id="fSubmit">Send code</button>
-    <button type="button" class="link-btn" id="backToLogin" style="margin-top:12px">← Back to log in</button>
-    <div id="fMsg"></div>
-  </form>
-</div>
-
-<script src="js/config.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/login.js"></script>
-</body>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/auth-requests.js"></script>
+    <script src="js/auth-team.js"></script>
+    <script src="js/captcha.js"></script>
+    <script src="js/login.js"></script>
+  </body>
 </html>

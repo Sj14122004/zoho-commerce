@@ -1,0 +1,209 @@
+.team-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.team-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.team-list small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.team-list li.pending {
+  border-style: dashed;
+  opacity: 0.85;
+}
+.role {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  border-radius: 6px;
+  padding: 3px 8px;
+  background: #e8eef3;
+  color: #2a5577;
+}
+.role-owner {
+  background: var(--navy);
+  color: #fff;
+}
+.role-approver {
+  background: #e1f4f3;
+  color: #17716f;
+}
+.demo-role {
+  margin-top: 22px;
+  background: #fffbea;
+  border: 1px dashed #e8d48a;
+}
+.demo-role select {
+  margin-top: 6px;
+}
+@media (max-width: 860px) {
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .meter {
+    grid-template-columns: 100px 1fr 28px;
+  }
+  .table-view > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kind-complaint {
+  background: #fde8e7;
+  color: #b3261e;
+}
+.kind-forecast {
+  background: #e8eef3;
+  color: #2a5577;
+}
+.st-investigating,
+.st-capa-in-progress,
+.st-artwork-received,
+.st-proof-sent,
+.st-changes-requested {
+  background: #fff3dc;
+  color: #8a5a00;
+}
+.st-confirmed,
+.st-partially-confirmed,
+.st-approved {
+  background: #e3f5e6;
+  color: #1d7a35;
+}
+.st-not-started {
+  background: #eceff1;
+  color: #5f6b73;
+}
+.thread {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  max-height: 320px;
+  overflow: auto;
+}
+.thread li {
+  display: flex;
+  flex-direction: column;
+  max-width: 80%;
+}
+.thread li.from-buyer {
+  margin-left: auto;
+  align-items: flex-end;
+}
+.thread .bubble {
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  white-space: pre-wrap;
+  background: #eef3f6;
+  color: var(--text);
+}
+.thread li.from-buyer .bubble {
+  background: var(--navy);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.thread li.from-admin .bubble {
+  border-bottom-left-radius: 4px;
+}
+.thread small {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.thread-form {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+.thread-form textarea {
+  flex: 1;
+  margin: 0;
+}
+.artwork {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.artwork li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+}
+.artwork li small {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 4px;
+}
+.artwork li.aw-proof {
+  border-color: #cfe9e6;
+  background: #f3faf9;
+}
+.artwork li.aw-approval {
+  border-color: #cdebd3;
+  background: #f1faf3;
+}
+.artwork li.aw-changes {
+  border-color: #f1d9a6;
+  background: #fffaf0;
+}
+.artwork .btn {
+  padding: 8px 14px;
+}
+.sub-card h4 .status {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.pay-bar {
+  height: 8px;
+  background: #eef2f5;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 0 0 14px;
+}
+.pay-bar span {
+  display: block;
+  height: 100%;
+  background: #2a72a8;
+  border-radius: 0 4px 4px 0;
+}
+.forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.complaint-cta {
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .forecast-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .thread li {
+    max-width: 95%;
+  }
+}

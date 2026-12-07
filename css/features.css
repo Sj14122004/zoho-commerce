@@ -1,0 +1,258 @@
+.ai-fab.ai-attn {
+  animation: ai-wiggle 4s ease-in-out 1.5s infinite;
+}
+.ai-fab.ai-attn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  box-shadow: 0 0 0 0 rgba(93, 138, 163, 0.7);
+  animation: ai-pulse 2s ease-out infinite;
+  pointer-events: none;
+}
+.ai-fab {
+  position: fixed;
+}
+@keyframes ai-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(93, 138, 163, 0.7);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 18px rgba(93, 138, 163, 0);
+  }
+}
+@keyframes ai-wiggle {
+  0%,
+  82%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  85% {
+    transform: translateY(-6px) rotate(-4deg);
+  }
+  88% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+  91% {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+  94% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+.ai-teaser {
+  position: fixed;
+  right: 22px;
+  bottom: 82px;
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 260px;
+  background: #fff;
+  color: var(--navy);
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font: 600 13px/1.4 inherit;
+  font-family: inherit;
+  text-align: left;
+  box-shadow: 0 12px 30px rgba(8, 44, 71, 0.25);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px) scale(0.95);
+  pointer-events: none;
+  transition: 0.35s;
+}
+.ai-teaser::after {
+  content: "";
+  position: absolute;
+  right: 28px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  transform: rotate(45deg);
+}
+.ai-teaser.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  animation: ai-float 3s ease-in-out 0.4s infinite;
+}
+.ai-teaser b {
+  font-size: 18px;
+  color: var(--muted);
+  line-height: 1;
+  padding: 0 2px;
+}
+@keyframes ai-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.ai-panel.open ~ .ai-teaser {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-fab.ai-attn,
+  .ai-fab.ai-attn::after,
+  .ai-teaser.show {
+    animation: none;
+  }
+}
+
+.toolbar-2 {
+  align-items: center;
+  margin-top: -4px;
+}
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.inline select {
+  margin: 0;
+}
+.toolbar-spacer {
+  flex: 1;
+}
+.elig {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 6px 8px;
+  line-height: 1.35;
+}
+.elig-ok {
+  background: #e3f5e6;
+  color: #1d7a35;
+}
+.elig-no {
+  background: #fde8e7;
+  color: #b3261e;
+}
+.elig-note {
+  font-size: 13px;
+  color: var(--muted);
+  background: #f3f7fa;
+  border-left: 3px solid var(--slate);
+  padding: 8px 12px;
+  border-radius: 4px;
+  margin: 0 0 14px;
+}
+.sourcing-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, #eaf2f6, #f3faf9);
+  border: 1px solid var(--line);
+}
+.sourcing-banner b {
+  display: block;
+  color: var(--navy);
+  font-size: 16px;
+}
+.sourcing-banner span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.below-moq {
+  display: flex;
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  background: #fff3dc;
+  border-radius: 8px;
+  color: #8a5a00;
+}
+.list-sel {
+  padding: 6px 8px;
+  font-size: 13px;
+  max-width: 160px;
+}
+.flag {
+  font-size: 10px;
+  font-weight: 700;
+  background: #fff3dc;
+  color: #8a5a00;
+  border-radius: 6px;
+  padding: 2px 5px;
+  margin-left: 4px;
+}
+
+.kind {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 3px 7px;
+  vertical-align: middle;
+  letter-spacing: 0.02em;
+}
+.kind-rfq {
+  background: #e8eef3;
+  color: #2a5577;
+}
+.kind-sample {
+  background: #efe9fb;
+  color: #5b3fa0;
+}
+.kind-audit {
+  background: #e1f4f3;
+  color: #17716f;
+}
+.kind-sourcing {
+  background: #fff3dc;
+  color: #8a5a00;
+}
+.track-top h3 .kind {
+  font-size: 12px;
+  margin-left: 6px;
+}
+.st-negotiating,
+.st-awaiting-approval,
+.st-searching,
+.st-scheduled {
+  background: #fff3dc;
+  color: #8a5a00;
+}
+.st-po-issued,
+.st-approved,
+.st-match-found,
+.st-completed {
+  background: #e3f5e6;
+  color: #1d7a35;
+}
+.st-tech-transfer,
+.st-exhibit-batch,
+.st-commercial-batch,
+.st-qc-release {
+  background: #e8eef3;
+  color: #2a5577;
+}
+.st-dispatched {
+  background: #e1f4f3;
+  color: #17716f;
+}
+.st-delivered {
+  background: #d5efd9;
+  color: #165f2a;
+}
+.st-no-match {
+  background: #eceff1;
+  color: #5f6b73;
+}

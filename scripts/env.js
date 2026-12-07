@@ -1,6 +1,3 @@
-// Single source of config: the root .env file (or real environment variables on a host).
-//   node scripts/env.js config   -> writes js/config.js with PUBLIC keys only
-//   node scripts/env.js secrets  -> uploads SERVER keys to Cloudflare as Worker secrets
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
@@ -17,9 +14,19 @@ if (fs.existsSync(file)) {
 const get = (k, d = "") => process.env[k] || env[k] || d;
 
 const PUBLIC = ["API_BASE", "AI_CHAT"];
-const SERVER = ["JWT_SECRET", "CREATOR_URL", "RESEND_API_KEY",
-                "ADMIN_EMAIL", "FROM_EMAIL", "ALLOWED_ORIGIN", "GEMINI_API_KEY", "GEMINI_MODEL",
-                "SUPABASE_URL", "SUPABASE_ANON_KEY", "VAULT_RFQ_KEY"];
+const SERVER = [
+  "JWT_SECRET",
+  "CREATOR_URL",
+  "RESEND_API_KEY",
+  "ADMIN_EMAIL",
+  "FROM_EMAIL",
+  "ALLOWED_ORIGIN",
+  "GEMINI_API_KEY",
+  "GEMINI_MODEL",
+  "SUPABASE_URL",
+  "SUPABASE_ANON_KEY",
+  "VAULT_RFQ_KEY"
+];
 
 const cmd = process.argv[2];
 
@@ -28,16 +35,24 @@ if (cmd === "config") {
     API_BASE: get("API_BASE"),
     AI_CHAT: get("AI_CHAT", "false") === "true"
   };
-  fs.writeFileSync(path.join(root, "js", "config.js"),
-    "// AUTO-GENERATED from .env by scripts/env.js – do not edit.\nconst CONFIG = " + JSON.stringify(config, null, 2) + ";\n");
+  fs.writeFileSync(
+    path.join(root, "js", "config.js"),
+    "const CONFIG = " + JSON.stringify(config, null, 2) + ";\n"
+  );
   console.log("js/config.js built from .env (" + PUBLIC.join(", ") + ")");
 } else if (cmd === "secrets") {
   const secrets = {};
   for (const k of SERVER) if (get(k)) secrets[k] = get(k);
-  const missing = SERVER.filter(k => !secrets[k] && !k.startsWith("GEMINI_") && k !== "CREATOR_URL");
+  const missing = SERVER.filter(
+    (k) => !secrets[k] && !k.startsWith("GEMINI_") && k !== "CREATOR_URL"
+  );
   if (missing.length) console.warn("Warning: empty in .env -> " + missing.join(", "));
-  const r = spawnSync("npx", ["--yes", "wrangler", "secret", "bulk"],
-    { cwd: root, input: JSON.stringify(secrets), stdio: ["pipe", "inherit", "inherit"], shell: true });
+  const r = spawnSync("npx", ["--yes", "wrangler", "secret", "bulk"], {
+    cwd: root,
+    input: JSON.stringify(secrets),
+    stdio: ["pipe", "inherit", "inherit"],
+    shell: true
+  });
   process.exit(r.status ?? 1);
 } else {
   console.log("Usage: node scripts/env.js config|secrets");

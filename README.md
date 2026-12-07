@@ -8,7 +8,7 @@ All data is fictional.
 | Part | Where | Live |
 |---|---|---|
 | Public storefront | this repo (static site on Render) | https://jollyrx-storefront.onrender.com |
-| API (RFQs, buyers, catalog) | `worker/worker.js` (Cloudflare Worker) | https://jollyrx-api.jollyrx-storefront.workers.dev |
+| API (RFQs, buyers, catalog) | `worker/` (Cloudflare Worker: `worker.js` router, `routes/`, `lib/`) | https://jollyrx-api.jollyrx-storefront.workers.dev |
 | Plant Vault + admin panel | [jollyhealthcare](https://github.com/Sj14122004/jollyhealthcare) (Supabase + static admin on Render) | https://jollyrx.onrender.com |
 | Zoho Creator / Zoho Commerce setup | `zoho/` | see [Zoho setup](#zoho-setup) |
 
@@ -68,10 +68,19 @@ The prototype runs end to end on Supabase + Cloudflare + Render. To run it on Zo
      `Notes` (multi line), `Status` (dropdown: New, Contacted, Quoted, Closed).
    - Restrict the confidential fields to the admin role (Creator > Settings > Users and permissions).
 2. **Creator → Worker (RFQ logging):** add the Custom API in `zoho/creator/log_rfq_custom_api.dg`
-   (POST, Public Key). Put its URL in `.env` as `CREATOR_URL` and run `npm run worker:deploy`.
-3. **Creator → Commerce (masked sync):** add the workflow in `zoho/creator/sync_to_commerce.dg` on
-   Plant_Vault create/edit, with a `zoho_commerce` connection and your Commerce organization ID.
-   Saving each vault record publishes `NODE-XX-NN – Molecule` with only the masked specs.
+   (Creator > Microservices > Custom API > Create; method POST, authentication Public Key,
+   response type Standard). Put its URL in `.env` as `CREATOR_URL` and run `npm run worker:deploy`.
+   The Worker posts each RFQ as JSON (`rfq_id`, `buyer_name`, `email`, `phone`, `company`,
+   `target_qty`, `masked_node_id`, `below_moq`, `notes`); it is stored against the Plant_Vault
+   record with that Node ID, never the real plant name.
+3. **Creator → Commerce (masked sync):** add the workflow in `zoho/creator/sync_to_commerce.dg`
+   (Creator > Workflow > Form workflow > Plant_Vault > "Successful form submission", Created or
+   Edited). It needs a Connection named `zoho_commerce` (Zoho OAuth > Zoho Commerce, scope
+   `ZohoCommerce.items.ALL`). Replace `YOUR_COMMERCE_ORG_ID` with your organization ID
+   (Commerce > Settings > Organization), and set `apiBase` to `commerce.zoho.in` (India DC) or
+   `commerce.zoho.com` (US DC) to match your account.
+   Saving each vault record publishes `NODE-XX-NN – Molecule` with only the masked specs; the
+   real plant name, factory address and licence number are never sent.
 4. **Zoho Commerce – storefront:** paste `zoho/commerce/custom-code.html` into the site's footer code.
    It hides prices and cart buttons and adds the RFQ popup to every product named with a Node ID.
    Add the store's URL to `ALLOWED_ORIGIN` in `.env` and run `npm run worker:deploy`.
@@ -123,4 +132,5 @@ With `API_BASE` empty the storefront runs in demo mode (data kept in the browser
 2. **0:40 Masking** – call `/catalog`: only Node ID, molecule, form, certification, MOQ come back.
 3. **1:10 Storefront** – catalog with no prices or cart; click "Request Quote (RFQ)", submit Name, Email, Qty.
 4. **1:50 Logged back** – the RFQ appears in the admin RFQ Inquiries under its Node ID; admin email arrives.
-5. **2:20 Code** – `js/quick-rfq.js`, `worker/worker.js` (`quickRfq`, `logRfq`), `zoho/creator/*.dg`, `zoho/commerce/custom-code.html`.
+5. **2:20 Code** – `js/quick-rfq.js`, `worker/routes/rfq.js` (`quickRfq`), `worker/lib/vault.js`
+   (`logRfq`), `zoho/creator/*.dg`, `zoho/commerce/custom-code.html`.
