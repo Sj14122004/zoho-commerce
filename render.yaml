@@ -1,6 +1,6 @@
 # Render Blueprint – static storefront.
-# The API (worker/) runs on Cloudflare Workers, not here. Until it is deployed,
-# leave API_BASE empty and the site runs in demo mode.
+# The API (worker/) runs on Cloudflare Workers, not here. API_BASE points at it;
+# empty API_BASE runs the site in demo mode.
 services:
   - type: web
     name: jollyrx-storefront
@@ -10,7 +10,7 @@ services:
     staticPublishPath: .
     envVars:
       - key: API_BASE
-        value: ""
+        value: "https://jollyrx-api.jollyrx-storefront.workers.dev"
       - key: AI_CHAT
         value: "false"
     headers:
