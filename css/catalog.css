@@ -130,3 +130,26 @@ input:focus {
     padding: 40px 24px;
   }
 }
+
+.guest-note {
+  display: none;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #eef3f6;
+  color: var(--navy);
+}
+.guest-note a {
+  font-weight: 600;
+}
+html:not(.logged-in) .guest-note {
+  display: block;
+}
+html:not(.logged-in) .compare-tick,
+html:not(.logged-in) .card-actions,
+html:not(.logged-in) #csvBtn,
+html:not(.logged-in) #tray,
+html:not(.logged-in) .sourcing-banner,
+html:not(.logged-in) .detail-actions > :not(#dClose) {
+  display: none !important;
+}

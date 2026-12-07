@@ -121,7 +121,7 @@ let reqKind = "",
 
 function openRequest(kind, node = "", ctx = {}) {
   if (!Auth.session()) {
-    location.href = "login.html";
+    location.href = "login.html?next=catalog.html";
     return;
   }
   reqKind = kind;

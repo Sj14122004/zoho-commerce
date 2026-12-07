@@ -222,9 +222,11 @@ document.getElementById("csvFile").onchange = async (e) => {
   );
 };
 
+const guestToLogin = () => !Auth.session() && !!(location.href = "login.html?next=catalog.html");
 catalog.addEventListener("change", (e) => {
   const c = e.target.closest(".cmp");
   if (!c) return;
+  if (guestToLogin()) return;
   if (c.checked && compareSet.size >= 3) {
     c.checked = false;
     alert("You can compare up to 3 nodes.");
@@ -236,6 +238,7 @@ catalog.addEventListener("change", (e) => {
 catalog.addEventListener("click", (e) => {
   const add = e.target.closest(".add-list");
   if (add) {
+    if (guestToLogin()) return;
     const node = add.dataset.node;
     rfqList = rfqList.some((x) => x.node === node)
       ? rfqList.filter((x) => x.node !== node)

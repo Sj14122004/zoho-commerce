@@ -35,6 +35,7 @@ document.getElementById("dForecast").onclick = () => {
 };
 document.getElementById("sourcingBtn").onclick = () => openRequest("sourcing");
 document.getElementById("dList").onclick = () => {
+  if (guestToLogin()) return;
   rfqList = rfqList.some((x) => x.node === detailNode)
     ? rfqList.filter((x) => x.node !== detailNode)
     : [...rfqList, { node: detailNode }];
@@ -44,6 +45,7 @@ document.getElementById("dList").onclick = () => {
   syncDetailButtons();
 };
 document.getElementById("dCmp").onchange = (e) => {
+  if (guestToLogin()) return;
   if (e.target.checked && compareSet.size >= 3) {
     e.target.checked = false;
     alert("You can compare up to 3 nodes.");
