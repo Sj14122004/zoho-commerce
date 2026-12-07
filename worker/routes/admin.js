@@ -1,7 +1,7 @@
 import { listKeys } from "../lib/admin-auth.js";
 import { FLOWS, PRODUCTION } from "../lib/constants.js";
 import { sendMail } from "../lib/mail.js";
-import { getCompany, getUser } from "../lib/store.js";
+import { getCompany, getUser, saveCompany } from "../lib/store.js";
 import { escapeHtml, str } from "../lib/util.js";
 
 export async function adminBuyers(_b, admin, env) {
@@ -63,6 +63,44 @@ export async function adminBuyerStatus({ email, status }, admin, env) {
     } catch {}
   }
   return [{ message: `${email} is now ${status}.` }, 200];
+}
+
+export async function adminBuyerDelete({ email }, admin, env) {
+  email = str(email, 120).toLowerCase();
+  const u = await getUser(email, env);
+  if (!u) return [{ error: "Buyer not found." }, 404];
+  const c = await getCompany(u.companyId, env);
+  let ordersGone = false;
+  if (c) {
+    c.members = (c.members || []).filter((m) => m !== email);
+    if (!c.members.length) {
+      await env.USERS.delete("company:" + c.id);
+      await env.USERS.delete("rfqs:" + c.id);
+      ordersGone = true;
+    } else {
+      if (c.owner === email) c.owner = c.members[0];
+      await saveCompany(c, env);
+    }
+  }
+  await env.USERS.delete("rfqs:" + email);
+  await env.USERS.delete("invite:" + email);
+  await env.USERS.delete("user:" + email);
+  return [
+    {
+      message:
+        `${email} was deleted` +
+        (ordersGone ? " along with their company's requests." : ".") +
+        " They must register again to use JollyRx."
+    },
+    200
+  ];
+}
+
+export async function adminRequestDelete({ key, id }, admin, env) {
+  const { orders, o } = await findOrder(key, String(id || ""), env);
+  if (!o) return [{ error: "Request not found." }, 404];
+  await env.USERS.put("rfqs:" + str(key, 80), JSON.stringify(orders.filter((x) => x !== o)));
+  return [{ message: `${o.id} was deleted.` }, 200];
 }
 
 export async function adminRequests(_b, admin, env) {

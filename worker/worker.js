@@ -4,10 +4,12 @@ import { authUser } from "./lib/store.js";
 import { vaultCatalog } from "./lib/vault.js";
 import { adminMessage, adminMilestone, adminProof } from "./routes/admin-collab.js";
 import {
+  adminBuyerDelete,
   adminBuyerStatus,
   adminBuyers,
   adminMessageDone,
   adminMessages,
+  adminRequestDelete,
   adminRequestNote,
   adminRequestUpdate,
   adminRequests
@@ -90,9 +92,11 @@ export default {
     const ADMIN = {
       "/admin/buyers": adminBuyers,
       "/admin/buyers/status": adminBuyerStatus,
+      "/admin/buyers/delete": adminBuyerDelete,
       "/admin/requests": adminRequests,
       "/admin/requests/update": adminRequestUpdate,
       "/admin/requests/note": adminRequestNote,
+      "/admin/requests/delete": adminRequestDelete,
       "/admin/messages": adminMessages,
       "/admin/messages/done": adminMessageDone,
       "/admin/requests/message": adminMessage,

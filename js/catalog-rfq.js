@@ -105,13 +105,24 @@ function resumePendingRFQ() {
   } catch {}
 }
 
-function openRFQ(items) {
-  const s = Auth.session();
-  if (!s) {
-    sessionStorage.setItem(PENDING_KEY, JSON.stringify(items));
-    location.href = "login.html?next=catalog.html";
-    return;
+function goLogin(items) {
+  sessionStorage.setItem(PENDING_KEY, JSON.stringify(items));
+  location.href = "login.html?next=catalog.html";
+}
+async function loggedIn() {
+  if (!Auth.session()) return false;
+  if (DEMO) return true;
+  try {
+    await Auth.account();
+  } catch {
+    if (Auth.session() && Auth.session().token === "demo") Auth.logout();
   }
+  return !!Auth.session();
+}
+
+async function openRFQ(items) {
+  if (!(await loggedIn())) return goLogin(items);
+  const s = Auth.session();
   if (location.hash && location.hash !== "#products") location.hash = "products";
   popupItems = items.map((x) => ({ node: x.node, qty: x.qty }));
   form.reset();
