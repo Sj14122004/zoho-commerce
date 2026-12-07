@@ -4,6 +4,10 @@ const nameRow = document.getElementById("nameRow");
 const submitBtn = document.getElementById("submitBtn");
 const cap = mountCaptcha(document.getElementById("captcha"));
 let mode = "login";
+const nextPage = () => {
+  const n = new URLSearchParams(location.search).get("next") || "";
+  return /^[\w-]+\.html(#[\w-]*)?$/.test(n) ? n : "catalog.html";
+};
 
 document.querySelectorAll(".tab").forEach((t) =>
   t.addEventListener("click", () => {
@@ -48,7 +52,7 @@ form.addEventListener("submit", async (e) => {
         return;
       }
     }
-    location.href = "catalog.html";
+    location.href = nextPage();
   } catch (err) {
     msg.style.color = "#b3261e";
     msg.textContent = err.message;

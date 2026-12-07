@@ -94,14 +94,22 @@ function syncBelowMoq() {
   document.getElementById("belowMoqWrap").hidden = !any;
 }
 
+const PENDING_KEY = "rfq_pending";
+function resumePendingRFQ() {
+  const raw = sessionStorage.getItem(PENDING_KEY);
+  if (!raw || !Auth.session()) return;
+  sessionStorage.removeItem(PENDING_KEY);
+  try {
+    const items = JSON.parse(raw).filter((x) => x && findNode(x.node));
+    if (items.length) openRFQ(items);
+  } catch {}
+}
+
 function openRFQ(items) {
   const s = Auth.session();
   if (!s) {
-    if (CONFIG.API_BASE && window.JollyRFQ) {
-      JollyRFQ.open(items[0].node);
-      return;
-    }
-    location.href = "login.html";
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify(items));
+    location.href = "login.html?next=catalog.html";
     return;
   }
   if (location.hash && location.hash !== "#products") location.hash = "products";
@@ -159,10 +167,12 @@ form.addEventListener("submit", async (e) => {
     msg.textContent = err.message;
     renderAuth();
     cap.reset();
-    if (!Auth.session()) setTimeout(() => (location.href = "login.html"), 1200);
+    if (!Auth.session())
+      setTimeout(() => (location.href = "login.html?next=catalog.html"), 1200);
   }
 });
 
 renderAuth();
 renderProducts();
 renderTray();
+resumePendingRFQ();
