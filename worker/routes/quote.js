@@ -11,6 +11,7 @@ import {
   saveOrders
 } from "../lib/store.js";
 import { escapeHtml, str } from "../lib/util.js";
+import { syncVaultRfq } from "../lib/vault.js";
 import { milestonePlan } from "../lib/workflow.js";
 
 export async function respondQuote(body, me, env, request) {
@@ -95,6 +96,7 @@ export async function respondQuote(body, me, env, request) {
   } else return [{ error: "Invalid decision." }, 400];
 
   await saveOrders(me, orders, env);
+  await syncVaultRfq(o, env);
   if (adminNote) {
     try {
       const who = o.createdBy || me.email;

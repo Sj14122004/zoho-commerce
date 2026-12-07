@@ -2,6 +2,7 @@ import { FLOWS } from "../lib/constants.js";
 import { rfqSig } from "../lib/notify.js";
 import { getUser, loadOrders, saveOrders } from "../lib/store.js";
 import { BUTTON_STYLE, escapeHtml, timingSafeEqual } from "../lib/util.js";
+import { syncVaultRfq } from "../lib/vault.js";
 import { applyAdminUpdate, notifyBuyer } from "./admin.js";
 
 const e = escapeHtml;
@@ -132,6 +133,7 @@ export async function rfqStatusPage(request, env) {
     const err = applyAdminUpdate(o, q, new Date().toISOString(), "admin (email link)");
     if (err) return page("Cannot update", `<p>${e(err)} Go back and try again.</p>`);
     await saveOrders(owner, orders, env);
+    await syncVaultRfq(o, env);
     try {
       await notifyBuyer(o, env);
     } catch {}

@@ -43,3 +43,23 @@ export async function logRfq(record, env) {
     } catch {}
   }
 }
+
+const RFQ_FROM_REQUEST = {
+  "Under review": "Contacted",
+  Quoted: "Quoted",
+  Closed: "Closed",
+  Rejected: "Closed",
+  Declined: "Closed"
+};
+
+export async function syncVaultRfq(o, env) {
+  const status = RFQ_FROM_REQUEST[o.status];
+  if ((o.kind || "rfq") !== "rfq" || !status || !env.VAULT_RFQ_KEY) return;
+  try {
+    await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/set_rfq_status_from_api`, {
+      method: "POST",
+      headers: { apikey: env.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_key: env.VAULT_RFQ_KEY, p_ref: o.id, p_status: status })
+    });
+  } catch {}
+}
